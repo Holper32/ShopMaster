@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Вход в систему</title>
+</head>
+<body>
+<div if="${param.error}">
+    Неверное имя пользователя или пароль
+</div>
+<form action="/login" method="post">
+    <input type="text" name="username" placeholder="Логин"/>
+    <input type="password" name="password" placeholder="Пароль"/>
+    <button type="submit">Войти</button>
+</form>
+</body>
+</html>
