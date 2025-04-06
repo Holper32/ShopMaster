@@ -1,4 +1,4 @@
-package com.example.ShopMasterDB.repository;
+package com.example.ShopMasterDB.model;
 
 import org.springframework.security.core.GrantedAuthority;
 
