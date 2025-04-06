@@ -11,5 +11,4 @@ public class ShopMasterDbApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ShopMasterDbApplication.class, args);
 	}
-
 }
