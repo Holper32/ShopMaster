@@ -10,9 +10,9 @@ public class User {
     private Integer id;
     private  String username;
     private  String password;
-    public User(int id, String name, String password, Role role){
+    public User(int id, String username, String password, Role role){
         this.id=id;
-        this.username=name;
+        this.username=username;
         this.password=password;
         this.role=role;
     }

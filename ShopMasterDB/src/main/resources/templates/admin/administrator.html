@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <style>
+        .error { color: red; font-size: 0.9em; }
+        .success { color: green; font-size: 0.9em; }
+        .form-group { margin-bottom: 15px; }
+        input.invalid { border: 1px solid red; }
+    </style>
+</head>
+<body>
+<h1>Панель администратора</h1>
+
+<!-- Сообщение об успехе -->
+<div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+
+<form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
+    <div class="form-group">
+        <label>Логин:</label>
+        <input type="text" th:field="*{username}"
+               th:classappend="${#fields.hasErrors('username')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Пароль:</label>
+        <input type="password" th:field="*{password}"
+               th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Роль:</label>
+        <select th:field="*{role}">
+            <option value="" disabled selected>Выберите роль</option>
+            <option value="ADMIN">Администратор</option>
+            <option value="USER">Пользователь</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+    </div>
+
+    <button type="submit">Добавить пользователя</button>
+</form>
+</body>
+</html>
