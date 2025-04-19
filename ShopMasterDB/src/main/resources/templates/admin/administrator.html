@@ -15,7 +15,6 @@
 
 <!-- Сообщение об успехе -->
 <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
-
 <form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
     <div class="form-group">
         <label>Логин:</label>
@@ -42,6 +41,35 @@
     </div>
 
     <button type="submit">Добавить пользователя</button>
+</form>
+<!-- Сообщение об успехе -->
+
+<!-- Форма добавления товара -->
+<h2>Добавление товара</h2>
+<div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+<form th:action="@{/admin/add-product}" method="post" th:object="${newProduct}">
+    <div class="form-group">
+        <label>ID:</label>
+        <input type="number" th:field="*{id}"
+               th:classappend="${#fields.hasErrors('id')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Название:</label>
+        <input type="text" th:field="*{name}"
+               th:classappend="${#fields.hasErrors('name')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Цена:</label>
+        <input type="number" th:field="*{price}"
+               th:classappend="${#fields.hasErrors('price')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+    </div>
+
+    <button type="submit">Добавить товар</button>
 </form>
 </body>
 </html>
