@@ -95,7 +95,8 @@
     <h2>Вход в систему</h2>
 
     <!-- Сообщение об ошибке -->
-    <div id="error-message" class="error-message" th:if="${param.error}">
+    <div id="error-message" class="error-message"
+         th:class="${param.error != null} ? 'error-message show-error' : 'error-message'">
         Неверный логин или пароль!
     </div>
 
@@ -103,7 +104,6 @@
     <form action="/login" method="post">
         <input type="text" name="username" placeholder="Логин" required>
         <input type="password" name="password" placeholder="Пароль" required>
-        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
         <button type="submit">Войти</button>
     </form>
 </div>
