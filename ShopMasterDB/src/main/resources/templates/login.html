@@ -2,88 +2,147 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход в систему</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Вход в систему | ShopMasterDB</title>
     <style>
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #45a049;
+            --error-color: #ff6b6b;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --background: #f1f1f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background-color: #f1f1f1;
+            background-color: var(--background);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
         }
 
-        /* Watermark надпись */
+        /* Watermark с адаптивным размером */
         .watermark {
             position: absolute;
-            font-size: 80px;
+            font-size: clamp(40px, 10vw, 80px); /* Адаптивный размер */
             font-weight: bold;
-            color: rgba(111, 66, 193, 1); /* Полупрозрачный фиолетовый */
+            color: rgba(111, 66, 193, 1);
             z-index: 0;
             white-space: nowrap;
-            transform: rotate(0deg);
             user-select: none;
             pointer-events: none;
             top: 10%;
             left: 50%;
-            transform: translateX(-48%);
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
         }
 
+        /* Адаптивный контейнер */
         .login-container {
-            background: #6f42c1;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(255, 255, 255, 1);
-            width: 300px;
+            background: var(--primary-color);
+            padding: clamp(15px, 5vw, 25px);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
             text-align: center;
             position: relative;
             z-index: 1;
         }
 
+        /* Адаптивный заголовок */
         .login-container h2 {
-            margin-bottom: 20px;
-            color: #ffffff;
-            font-size: 24px;
+            margin-bottom: clamp(15px, 3vw, 25px);
+            color: var(--text-light);
+            font-size: clamp(20px, 5vw, 24px);
             font-weight: bold;
         }
 
+        /* Адаптивные поля ввода */
         .login-container input {
             width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ffffff;
-            border-radius: 4px;
-            box-sizing: border-box;
-            background-color: rgba(255, 255, 255, 0.9);
+            padding: clamp(8px, 3vw, 12px);
+            margin: clamp(8px, 2vw, 12px) 0;
+            border: 1px solid var(--text-light);
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.95);
+            font-size: clamp(14px, 4vw, 16px);
         }
 
+        /* Адаптивная кнопка */
         .login-container button {
             width: 100%;
-            padding: 10px;
-            background-color: #45a049;
-            color: #ffffff;
+            padding: clamp(10px, 3vw, 12px);
+            background-color: var(--secondary-color);
+            color: var(--text-light);
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
+            font-size: clamp(14px, 4vw, 16px);
             cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s;
+            transition: all 0.3s;
+            margin-top: 10px;
         }
 
         .login-container button:hover {
             background-color: #3d8b40;
+            transform: translateY(-2px);
         }
 
+        /* Сообщение об ошибке */
         .error-message {
-            color: #ffcccc;
-            margin-bottom: 10px;
+            color: #ffebee;
+            background-color: rgba(239, 83, 80, 0.3);
+            padding: clamp(8px, 3vw, 12px);
+            border-radius: 6px;
+            margin-bottom: clamp(10px, 3vw, 15px);
+            border-left: 4px solid var(--error-color);
+            font-size: clamp(14px, 4vw, 16px);
             display: none;
-            background-color: rgba(255, 0, 0, 0.2);
-            padding: 5px;
-            border-radius: 4px;
+        }
+
+        .show-error {
+            display: block !important;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Медиа-запросы для особых случаев */
+        @media (max-width: 480px) {
+            .watermark {
+                top: 5%;
+                font-size: clamp(30px, 12vw, 50px);
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .login-container {
+                padding: 15px;
+            }
+
+            .login-container input,
+            .login-container button {
+                padding: 10px;
+            }
         }
     </style>
 </head>
@@ -95,8 +154,7 @@
     <h2>Вход в систему</h2>
 
     <!-- Сообщение об ошибке -->
-    <div id="error-message" class="error-message"
-         th:class="${param.error != null} ? 'error-message show-error' : 'error-message'">
+    <div th:classappend="${param.error} ? 'error-message show-error' : 'error-message'">
         Неверный логин или пароль!
     </div>
 
