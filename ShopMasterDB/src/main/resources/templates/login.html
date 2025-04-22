@@ -1,16 +1,111 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход в систему</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Watermark надпись */
+        .watermark {
+            position: absolute;
+            font-size: 80px;
+            font-weight: bold;
+            color: rgba(111, 66, 193, 1); /* Полупрозрачный фиолетовый */
+            z-index: 0;
+            white-space: nowrap;
+            transform: rotate(0deg);
+            user-select: none;
+            pointer-events: none;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-48%);
+        }
+
+        .login-container {
+            background: #6f42c1;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(255, 255, 255, 1);
+            width: 300px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-container h2 {
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ffffff;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #45a049;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .login-container button:hover {
+            background-color: #3d8b40;
+        }
+
+        .error-message {
+            color: #ffcccc;
+            margin-bottom: 10px;
+            display: none;
+            background-color: rgba(255, 0, 0, 0.2);
+            padding: 5px;
+            border-radius: 4px;
+        }
+    </style>
 </head>
 <body>
-<div if="${param.error}">
-    Неверное имя пользователя или пароль
+<!-- Watermark надпись -->
+<div class="watermark">ShopMasterDB</div>
+
+<div class="login-container">
+    <h2>Вход в систему</h2>
+
+    <!-- Сообщение об ошибке -->
+    <div id="error-message" class="error-message" th:if="${param.error}">
+        Неверный логин или пароль!
+    </div>
+
+    <!-- Форма входа -->
+    <form action="/login" method="post">
+        <input type="text" name="username" placeholder="Логин" required>
+        <input type="password" name="password" placeholder="Пароль" required>
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+        <button type="submit">Войти</button>
+    </form>
 </div>
-<form action="/login" method="post">
-    <input type="text" name="username" placeholder="Логин"/>
-    <input type="password" name="password" placeholder="Пароль"/>
-    <button type="submit">Войти</button>
-</form>
 </body>
 </html>
