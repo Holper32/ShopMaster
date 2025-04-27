@@ -2,66 +2,31 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Products List</title>
-    <style>
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #f2f2f2;
-            cursor: pointer;
-        }
-        th:hover {
-            background-color: #e6e6e6;
-        }
-        .sort-icon {
-            margin-left: 5px;
-        }
-    </style>
+    <title>Product List</title>
 </head>
 <body>
-<h1>Товары на сайте</h1>
-<table>
+<h1>Products</h1>
+
+<!-- Форма для поиска по названию -->
+<form action="/products/searchByNameContaining" method="get">
+    <input type="text" name="name" placeholder="Search by name...">
+    <button type="submit">Search</button>
+</form>
+
+<!-- Форма для поиска по ID -->
+<form action="/products/searchById" method="get">
+    <input type="number" name="id" placeholder="Search by ID...">
+    <button type="submit">Search</button>
+</form>
+
+<!-- Таблица с продуктами -->
+<table border="1">
     <thead>
     <tr>
-        <th>
-            <a th:href="@{/products(sortBy='id', direction=${currentSort == 'id' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">
-                ID
-                <span th:if="${currentSort == 'id'}" class="sort-icon">
-                            (<span th:text="${currentDirection}"></span>)
-                        </span>
-            </a>
-        </th>
-        <th>
-            <a th:href="@{/products(sortBy='name', direction=${currentSort == 'name' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">
-                Name
-                <span th:if="${currentSort == 'name'}" class="sort-icon">
-                            (<span th:text="${currentDirection}"></span>)
-                        </span>
-            </a>
-        </th>
-        <th>
-            <a th:href="@{/products(sortBy='count', direction=${currentSort == 'count' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">
-                Count
-                <span th:if="${currentSort == 'count'}" class="sort-icon">
-                            (<span th:text="${currentDirection}"></span>)
-                        </span>
-            </a>
-        </th>
-        <th>
-            <a th:href="@{/products(sortBy='price', direction=${currentSort == 'price' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">
-                Price
-                <span th:if="${currentSort == 'price'}" class="sort-icon">
-                            (<span th:text="${currentDirection}"></span>)
-                        </span>
-            </a>
-        </th>
+        <th><a th:href="@{/products(sortBy='id', direction=${currentSort == 'id' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">ID</a></th>
+        <th><a th:href="@{/products(sortBy='name', direction=${currentSort == 'name' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Name</a></th>
+        <th><a th:href="@{/products(sortBy='count', direction=${currentSort == 'count' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Count</a></th>
+        <th><a th:href="@{/products(sortBy='price', direction=${currentSort == 'price' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Price</a></th>
     </tr>
     </thead>
     <tbody>

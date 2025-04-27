@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -23,5 +24,16 @@ public class ProductService {
         );
         return productRepository.findAll(sort);
     }
-
+    //функция поиска по названию товоара
+    public List<Product> findByName(String name) {
+        return productRepository.findByName(name);
+    }
+    //поиск с игнором регистра
+    public List<Product> findByNameContaining(String name){
+        return productRepository.findByNameContainingIgnoreCase(name);
+    }
+    //поиск по айди
+    public Optional<Product> findById(Long id){
+        return productRepository.findById(id);
+    }
     }
