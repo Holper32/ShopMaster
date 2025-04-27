@@ -1,7 +1,7 @@
-package com.example.ShopMasterDB.repository;
+package com.example.ShopMasterDB.model;
 
 import jakarta.persistence.*;
-import org.springframework.boot.logging.log4j2.EnclosedInSquareBracketsConverter;
+
 @Entity
 @Table(name = "product")
 public class Product {
@@ -13,8 +13,8 @@ public class Product {
     private String name;
     private int count;
     private int price;
-    @Column(name = "popularity", nullable = false)
-    private int popularity = 0;
+//    @Column(name = "popularity", nullable = false)
+//    private int popularity = 0;
 
     public Product(Long id, String name, int count, int price) {
         this.id = id;
@@ -57,12 +57,6 @@ public class Product {
 
     public void setPrice(int price) {
         this.price = price;
-    }
-    public int getPopularity(){
-        return popularity;
-    }
-    public void setPopularity(int popularity){
-        this.popularity = popularity;
     }
 
 
