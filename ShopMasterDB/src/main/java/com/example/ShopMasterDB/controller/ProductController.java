@@ -2,6 +2,7 @@ package com.example.ShopMasterDB.controller;
 
 import com.example.ShopMasterDB.model.Product;
 import com.example.ShopMasterDB.service.ProductService;
+import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -66,6 +67,11 @@ public class ProductController {
             model.addAttribute("products", List.of());
         }
         return "list";
+    }
+    //Возврат на поиск товара
+    @GetMapping("/products/reset")
+    public String resetSearch(Model model) {
+    return "redirect:/products?sortBy=id&direction=asc";
     }
 }
 
