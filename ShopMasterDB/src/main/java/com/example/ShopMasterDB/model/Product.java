@@ -13,8 +13,7 @@ public class Product {
     private String name;
     private int count;
     private int price;
-//    @Column(name = "popularity", nullable = false)
-//    private int popularity = 0;
+
 
     public Product(Long id, String name, int count, int price) {
         this.id = id;
