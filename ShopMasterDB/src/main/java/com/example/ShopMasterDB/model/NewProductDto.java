@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public class NewProductDto {
     @NotNull(message = "Id не может быть пустым")
     @Positive(message = "это должно быть положительное число")
-    private int id;
+    private Long id;
 
     @NotBlank(message = "Имя не может быть пустым")
     @Size(max = 20, message = "слишком длинное имя сократи")
@@ -18,11 +18,11 @@ public class NewProductDto {
     @Positive(message = "цена должна быть положительным числом")
     private int price;
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

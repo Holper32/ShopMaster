@@ -8,13 +8,18 @@
         .success { color: green; font-size: 0.9em; }
         .form-group { margin-bottom: 15px; }
         input.invalid { border: 1px solid red; }
+        .hidden { display: none; }
+        .product-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+        .button-group { margin-top: 10px; }
     </style>
 </head>
 <body>
 <h1>Панель администратора</h1>
 
 <!-- Сообщение об успехе -->
-<div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+<div th:if="${successMessage}" class="success" th:text = "${successMessage}"></div>
+
+<!-- Форма добавления пользователя -->
 <form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
     <div class="form-group">
         <label>Логин:</label>
@@ -42,11 +47,9 @@
 
     <button type="submit">Добавить пользователя</button>
 </form>
-<!-- Сообщение об успехе -->
 
-<!-- Форма добавления товара -->
+<!-- Форма добавления товара в справочник -->
 <h2>Добавление товара</h2>
-<div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
 <form th:action="@{/admin/add-product}" method="post" th:object="${newProduct}">
     <div class="form-group">
         <label>ID:</label>
@@ -71,5 +74,64 @@
 
     <button type="submit">Добавить товар</button>
 </form>
+
+<!-- Форма прихода товаров -->
+<h2>Приход товаров</h2>
+<form id="incomingProductsForm" th:action="@{/admin/add-products}" method="post">
+    <div id="productsContainer">
+        <!-- Динамически добавляемые товары -->
+    </div>
+
+    <!-- Шаблон для нового товара (скрыт) -->
+    <div id="productTemplate" class="hidden">
+        <div class="product-item">
+            <div class="form-group">
+                <label>Название товара:</label>
+                <input type="text" name="products[].name" required
+                       list="productNames" class="product-name">
+                <datalist id="productNames">
+                    <option th:each="product : ${allGuideProducts}" th:value="${product.name}">
+                </datalist>
+                <div class="error"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Количество:</label>
+                <input type="number" name="products[].count" min="1" required>
+                <div class="error"></div>
+            </div>
+
+            <button type="button" class="remove-product">Удалить</button>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button type="button" id="addProductBtn">Добавить еще товар</button>
+        <button type="submit">Отправить весь товар</button>
+    </div>
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const addProductBtn = document.getElementById('addProductBtn');
+        const productsContainer = document.getElementById('productsContainer');
+        const productTemplate = document.getElementById('productTemplate').children[0];
+        let productIndex = 0;
+
+        addProductBtn.addEventListener('click', () => {
+            const newProduct = productTemplate.cloneNode(true);
+            newProduct.querySelector('input[name="products[].name"]').name = `products[${productIndex}].name`;
+            newProduct.querySelector('input[name="products[].count"]').name = `products[${productIndex}].count`;
+            newProduct.querySelector('.remove-product').addEventListener('click', () => {
+                newProduct.remove();
+            });
+            productsContainer.appendChild(newProduct);
+            productIndex++;
+        });
+
+        // Добавить один товар по умолчанию
+        addProductBtn.click();
+    });
+</script>
 </body>
 </html>
