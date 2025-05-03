@@ -73,65 +73,92 @@
     </div>
 
     <button type="submit">Добавить товар</button>
+
 </form>
+<h2>Приход товара</h2>
 
-<!-- Форма прихода товаров -->
-<h2>Приход товаров</h2>
-<form id="incomingProductsForm" th:action="@{/admin/add-products}" method="post">
-    <div id="productsContainer">
-        <!-- Динамически добавляемые товары -->
-    </div>
-
-    <!-- Шаблон для нового товара (скрыт) -->
-    <div id="productTemplate" class="hidden">
-        <div class="product-item">
+<form th:action="@{/admin/add-products}" method="post" th:object="${productList}">
+    <div id="product-container">
+        <div class="product-item" th:each="product, iterStat : *{products}">
             <div class="form-group">
-                <label>Название товара:</label>
-                <input type="text" name="products[].name" required
-                       list="productNames" class="product-name">
-                <datalist id="productNames">
-                    <option th:each="product : ${allGuideProducts}" th:value="${product.name}">
-                </datalist>
-                <div class="error"></div>
+                <label>Название:</label>
+                <input type="text" th:field="*{products[__${iterStat.index}__].name}" list="guide-products"
+                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].name')} ? 'invalid'">
+                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].name')}"
+                     th:errors="*{products[__${iterStat.index}__].name}"></div>
             </div>
 
             <div class="form-group">
                 <label>Количество:</label>
-                <input type="number" name="products[].count" min="1" required>
-                <div class="error"></div>
+                <input type="number" th:field="*{products[__${iterStat.index}__].count}"
+                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].count')} ? 'invalid'">
+                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].count')}"
+                     th:errors="*{products[__${iterStat.index}__].count}"></div>
             </div>
 
-            <button type="button" class="remove-product">Удалить</button>
+            <button type="button" onclick="removeProduct(this)">Удалить</button>
         </div>
     </div>
 
+    <datalist id="guide-products">
+        <option th:each="p : ${allGuideProducts}" th:value="${p.name}"></option>
+    </datalist>
+
     <div class="button-group">
-        <button type="button" id="addProductBtn">Добавить еще товар</button>
-        <button type="submit">Отправить весь товар</button>
+        <button type="button" onclick="addProduct()">Добавить ещё товар</button>
+        <button type="submit">Сохранить приход</button>
     </div>
 </form>
 
+<!-- ШАБЛОН ДЛЯ ДОБАВЛЕНИЯ НОВОГО ТОВАРА -->
+<template id="product-template">
+    <div class="product-item">
+        <div class="form-group">
+            <label>Название:</label>
+            <input type="text" name="products[INDEX].name" list="guide-products" />
+        </div>
+        <div class="form-group">
+            <label>Количество:</label>
+            <input type="number" name="products[INDEX].count" />
+        </div>
+        <button type="button" onclick="removeProduct(this)">Удалить</button>
+    </div>
+</template>
+
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const addProductBtn = document.getElementById('addProductBtn');
-        const productsContainer = document.getElementById('productsContainer');
-        const productTemplate = document.getElementById('productTemplate').children[0];
-        let productIndex = 0;
+    function addProduct() {
+        const container = document.getElementById('product-container');
+        const index = container.children.length;
 
-        addProductBtn.addEventListener('click', () => {
-            const newProduct = productTemplate.cloneNode(true);
-            newProduct.querySelector('input[name="products[].name"]').name = `products[${productIndex}].name`;
-            newProduct.querySelector('input[name="products[].count"]').name = `products[${productIndex}].count`;
-            newProduct.querySelector('.remove-product').addEventListener('click', () => {
-                newProduct.remove();
+        const template = document.getElementById('product-template').innerHTML;
+        const html = template.replace(/INDEX/g, index);
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html;
+        container.appendChild(wrapper.firstElementChild);
+    }
+
+    function removeProduct(button) {
+        button.closest('.product-item').remove();
+        updateFieldIndices();
+    }
+
+    function updateFieldIndices() {
+        const items = document.querySelectorAll('#product-container .product-item');
+        items.forEach((item, idx) => {
+            item.querySelectorAll('input').forEach(input => {
+                if (input.name.includes('.name')) {
+                    input.name = `products[${idx}].name`;
+                } else if (input.name.includes('.count')) {
+                    input.name = `products[${idx}].count`;
+                }
             });
-            productsContainer.appendChild(newProduct);
-            productIndex++;
         });
-
-        // Добавить один товар по умолчанию
-        addProductBtn.click();
-    });
+    }
 </script>
+
+
+
 </body>
 </html>
+

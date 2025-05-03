@@ -3,9 +3,11 @@ package com.example.ShopMasterDB.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
+@Table(name = "product_guide")
 public class ProductGuide {
     private Long id;
     private String name;

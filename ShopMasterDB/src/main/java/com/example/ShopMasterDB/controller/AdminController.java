@@ -1,10 +1,7 @@
 package com.example.ShopMasterDB.controller;
 
 
-import com.example.ShopMasterDB.model.NewProductDto;
-import com.example.ShopMasterDB.model.Product;
-import com.example.ShopMasterDB.model.ProductDto;
-import com.example.ShopMasterDB.model.UserDto;
+import com.example.ShopMasterDB.model.*;
 import com.example.ShopMasterDB.repository.NewProductRepository;
 import com.example.ShopMasterDB.service.NewProductService;
 import com.example.ShopMasterDB.service.UserService;
@@ -17,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 
 @Controller
@@ -35,6 +34,7 @@ public class AdminController {
                 .anyMatch(a -> a.getAuthority().equals("ADMIN"))) {
             model.addAttribute("newUser", new UserDto());
             model.addAttribute("newProduct", new NewProductDto());
+            model.addAttribute("productList", new ProductListDto());
             model.addAttribute("allGuideProducts", newProductService.getAllGuideProducts());
             return "admin/administrator";
         }
@@ -60,6 +60,7 @@ public class AdminController {
             redirectAttributes.addFlashAttribute("newUser", dto);
             model.addAttribute("newProduct", new NewProductDto());
             model.addAttribute("newProducts", new ProductDto());
+            model.addAttribute("productList", new ProductListDto());
             model.addAttribute("allGuideProducts", newProductService.getAllGuideProducts());
             return "admin/administrator";
         }
@@ -82,9 +83,8 @@ public class AdminController {
                 .anyMatch(a -> a.getAuthority().equals("ADMIN"))) {
             return "redirect:/main";
         }
-
         // Проверка существования ID
-        if (newProductService.exitsById(dto.getId())) {
+        if (dto.getId()!=null && newProductService.exitsById(dto.getId())) {
             bindingResult.rejectValue("id", "error.id", "Этот ID уже занят");
         }
         // Если есть ошибки - возвращаемся на форму
@@ -93,6 +93,7 @@ public class AdminController {
             model.addAttribute("newProduct", dto);
             model.addAttribute("newUser", new UserDto());
             model.addAttribute("newProducts", new ProductDto());
+            model.addAttribute("productList", new ProductListDto());
             model.addAttribute("allGuideProducts", newProductService.getAllGuideProducts());
 
             return "admin/administrator"; // Возвращаем имя шаблона без редиректа
@@ -107,29 +108,43 @@ public class AdminController {
     @PostMapping("/admin/add-products")
     public String addTableProducts(
             Authentication authentication,
-            @Valid @ModelAttribute("newProducts") ProductDto dto,
+            @Valid @ModelAttribute("productList") ProductListDto productList,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
-            Model model){
+            Model model) {
+
         if (!authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ADMIN"))) {
             return "redirect:/main";
         }
 
-        // Если есть ошибки - возвращаемся на форму
+
+
+        // Обработка каждого товара
+        List<ProductDto> products = productList.getProducts();
+        for (int i = 0; i < products.size(); i++) {
+            ProductDto dto = products.get(i);
+            if (!newProductService.existsByName(dto.getName())) {
+                // Указываем точное поле с ошибкой через products[index].name
+                bindingResult.rejectValue("products[" + i + "].name", "error.name",
+                        "Товар с названием '" + dto.getName() + "' не найден в справочнике");
+            }
+        }
+
         if (bindingResult.hasErrors()) {
-            model.addAttribute("org.springframework.validation.BindingResult.newProduct", bindingResult);
-            model.addAttribute("newProducts", dto);
+            model.addAttribute("org.springframework.validation.BindingResult.productList", bindingResult);
+            model.addAttribute("productList", productList);
             model.addAttribute("newUser", new UserDto());
             model.addAttribute("newProduct", new NewProductDto());
             model.addAttribute("allGuideProducts", newProductService.getAllGuideProducts());
-
-            return "admin/administrator"; // Возвращаем имя шаблона без редиректа
+            return "admin/administrator";
         }
-        // Создаем продукт
-        Product product=newProductService.addProductFromCatalog(dto);
-        redirectAttributes.addFlashAttribute("successMessage", "Товар успешно добавлен!");
-        return "redirect:/admin";
 
+        for (ProductDto dto : productList.getProducts()) {
+            newProductService.addProductFromCatalogSafe(dto);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage", "Товары успешно добавлены!");
+        return "redirect:/admin";
     }
 }

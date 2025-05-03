@@ -7,6 +7,7 @@ import com.example.ShopMasterDB.model.ProductGuide;
 import com.example.ShopMasterDB.repository.NewProductRepository;
 import com.example.ShopMasterDB.repository.NewProductRepository;
 import com.example.ShopMasterDB.repository.ProductRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,23 +31,27 @@ public class NewProductService {
         productGuide.setPrice(newProductDto.getPrice());
         newProductRepository.save(productGuide);
     }
-    public Product addProductFromCatalog(ProductDto productDto){
-        ProductGuide catalogProduct = newProductRepository.findByName(productDto.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Товар с названием '" + productDto.getName() + "' не найден в справочнике"));
-        Optional<Product> existingProduct = productRepository.findByName(productDto.getName());
-        //если существует то обновляем данные
-        if (existingProduct.isPresent()){
-            Product product=existingProduct.get();
-            product.setCount(product.getCount()+productDto.getCount());
-            return productRepository.save(product);
+    @Transactional
+    public Optional<Product> addProductFromCatalogSafe(ProductDto productDto) {
+        Optional<ProductGuide> catalogProductOpt = newProductRepository.findByName(productDto.getName());
+        if (catalogProductOpt.isEmpty()) {
+            return Optional.empty();
         }
-        else{
-            Product newProduct=new Product();
+
+        ProductGuide catalogProduct = catalogProductOpt.get();
+        Optional<Product> existingProduct = productRepository.findByName(productDto.getName());
+
+        if (existingProduct.isPresent()) {
+            Product product = existingProduct.get();
+            product.setCount(product.getCount() + productDto.getCount());
+            return Optional.of(productRepository.save(product));
+        } else {
+            Product newProduct = new Product();
             newProduct.setId(catalogProduct.getId());
             newProduct.setName(catalogProduct.getName());
             newProduct.setCount(productDto.getCount());
             newProduct.setPrice(catalogProduct.getPrice());
-            return productRepository.save(newProduct);
+            return Optional.of(productRepository.save(newProduct));
         }
     }
     public boolean exitsById(Long id){
@@ -54,5 +59,8 @@ public class NewProductService {
     }
     public List<ProductGuide> getAllGuideProducts() {
         return newProductRepository.findAll();
+    }
+    public boolean existsByName(String name) {
+        return newProductRepository.findByName(name).isPresent();
     }
 }
