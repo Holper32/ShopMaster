@@ -1,6 +1,8 @@
 package com.example.ShopMasterDB.repository;
 
 import com.example.ShopMasterDB.model.Product;
+import com.example.ShopMasterDB.model.ProductGuide;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +13,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    Optional<Product> findByName(String name);
+    
     List<Product> findAll(Sort sort);
     //Поиск по навзанию товара
     List<Product> findByName(String name);
@@ -19,3 +24,4 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     //Поиск по ID
     Optional<Product> findById(Long id);
 }
+

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <style>
+        .error { color: red; font-size: 0.9em; }
+        .success { color: green; font-size: 0.9em; }
+        .form-group { margin-bottom: 15px; }
+        input.invalid { border: 1px solid red; }
+        .hidden { display: none; }
+        .product-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+        .button-group { margin-top: 10px; }
+    </style>
+</head>
+<body>
+<h1>Панель администратора</h1>
+
+<!-- Сообщение об успехе -->
+<div th:if="${successMessage}" class="success" th:text = "${successMessage}"></div>
+
+<!-- Форма добавления пользователя -->
+<form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
+    <div class="form-group">
+        <label>Логин:</label>
+        <input type="text" th:field="*{username}"
+               th:classappend="${#fields.hasErrors('username')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Пароль:</label>
+        <input type="password" th:field="*{password}"
+               th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Роль:</label>
+        <select th:field="*{role}">
+            <option value="" disabled selected>Выберите роль</option>
+            <option value="ADMIN">Администратор</option>
+            <option value="USER">Пользователь</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+    </div>
+
+    <button type="submit">Добавить пользователя</button>
+</form>
+
+<!-- Форма добавления товара в справочник -->
+<h2>Добавление товара</h2>
+<form th:action="@{/admin/add-product}" method="post" th:object="${newProduct}">
+    <div class="form-group">
+        <label>ID:</label>
+        <input type="number" th:field="*{id}"
+               th:classappend="${#fields.hasErrors('id')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Название:</label>
+        <input type="text" th:field="*{name}"
+               th:classappend="${#fields.hasErrors('name')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    </div>
+
+    <div class="form-group">
+        <label>Цена:</label>
+        <input type="number" th:field="*{price}"
+               th:classappend="${#fields.hasErrors('price')} ? 'invalid'">
+        <div class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+    </div>
+
+    <button type="submit">Добавить товар</button>
+
+</form>
+<h2>Приход товара</h2>
+
+<form th:action="@{/admin/add-products}" method="post" th:object="${productList}">
+    <div id="product-container">
+        <div class="product-item" th:each="product, iterStat : *{products}">
+            <div class="form-group">
+                <label>Название:</label>
+                <input type="text" th:field="*{products[__${iterStat.index}__].name}" list="guide-products"
+                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].name')} ? 'invalid'">
+                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].name')}"
+                     th:errors="*{products[__${iterStat.index}__].name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Количество:</label>
+                <input type="number" th:field="*{products[__${iterStat.index}__].count}"
+                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].count')} ? 'invalid'">
+                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].count')}"
+                     th:errors="*{products[__${iterStat.index}__].count}"></div>
+            </div>
+
+            <button type="button" onclick="removeProduct(this)">Удалить</button>
+        </div>
+    </div>
+
+    <datalist id="guide-products">
+        <option th:each="p : ${allGuideProducts}" th:value="${p.name}"></option>
+    </datalist>
+
+    <div class="button-group">
+        <button type="button" onclick="addProduct()">Добавить ещё товар</button>
+        <button type="submit">Сохранить приход</button>
+    </div>
+</form>
+
+<!-- ШАБЛОН ДЛЯ ДОБАВЛЕНИЯ НОВОГО ТОВАРА -->
+<template id="product-template">
+    <div class="product-item">
+        <div class="form-group">
+            <label>Название:</label>
+            <input type="text" name="products[INDEX].name" list="guide-products" />
+        </div>
+        <div class="form-group">
+            <label>Количество:</label>
+            <input type="number" name="products[INDEX].count" />
+        </div>
+        <button type="button" onclick="removeProduct(this)">Удалить</button>
+    </div>
+</template>
+
+<script>
+    function addProduct() {
+        const container = document.getElementById('product-container');
+        const index = container.children.length;
+
+        const template = document.getElementById('product-template').innerHTML;
+        const html = template.replace(/INDEX/g, index);
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html;
+        container.appendChild(wrapper.firstElementChild);
+    }
+
+    function removeProduct(button) {
+        button.closest('.product-item').remove();
+        updateFieldIndices();
+    }
+
+    function updateFieldIndices() {
+        const items = document.querySelectorAll('#product-container .product-item');
+        items.forEach((item, idx) => {
+            item.querySelectorAll('input').forEach(input => {
+                if (input.name.includes('.name')) {
+                    input.name = `products[${idx}].name`;
+                } else if (input.name.includes('.count')) {
+                    input.name = `products[${idx}].count`;
+                }
+            });
+        });
+    }
+</script>
+
+
+
+</body>
+</html>
+

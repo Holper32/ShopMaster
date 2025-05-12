@@ -7,14 +7,11 @@ import jakarta.persistence.*;
 public class Product {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "name")
     private String name;
     private int count;
     private int price;
-
-
     public Product(Long id, String name, int count, int price) {
         this.id = id;
         this.name = name;
@@ -69,3 +66,4 @@ public class Product {
                 '}';
     }
 }
+
