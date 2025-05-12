@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список продаж - ShopMaster</title>
+    <style>
+        /* Ваши стили остаются без изменений */
+    </style>
+</head>
+<body>
+<h1>Список продаж</h1>
+
+<div class="search-section">
+    <div class="search-form">
+        <form action="/sales/searchByNameContaining" method="get">
+            <input type="text" name="name" placeholder="Введите название товара..." required>
+            <button type="submit">Поиск по названию</button>
+        </form>
+    </div>
+
+    <div class="search-form">
+        <form action="/sales/searchById" method="get">
+            <input type="number" name="id" placeholder="Введите ID продажи..." min="1" required>
+            <button type="submit">Поиск по ID</button>
+        </form>
+    </div>
+
+    <div>
+        <a href="/sales">
+            <button class="back-button">Вернуться к полному списку</button>
+        </a>
+    </div>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Название товара</th>
+        <th>Количество</th>
+        <th>Цена за единицу</th>
+        <th>Общая сумма</th>
+        <th>Дата продажи</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${sales == null or sales.empty}">
+        <td colspan="6" class="no-results">Продажи не найдены</td>
+    </tr>
+    <tr th:each="sale : ${sales}">
+        <td th:text="${sale.id}"></td>
+        <td th:text="${sale.name}"></td>
+        <td th:text="${sale.count}"></td>
+        <td th:text="${sale.price}"></td>
+        <td th:text="${sale.count * sale.price}"></td>
+        <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm')}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
