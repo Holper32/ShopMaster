@@ -18,7 +18,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     
     List<Product> findAll(Sort sort);
     //Поиск по навзанию товара
-    List<Product> findByName(String name);
+    List<Product> findAllByName(String name);
     //Поиск по названию при совпадении без регистра
     List<Product> findByNameContainingIgnoreCase(String name);
     //Поиск по ID

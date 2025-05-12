@@ -26,7 +26,7 @@ public class ProductService {
     }
     //функция поиска по названию товоара
     public List<Product> findByName(String name) {
-        return productRepository.findByName(name);
+        return productRepository.findAllByName(name);
     }
     //поиск с игнором регистра
     public List<Product> findByNameContaining(String name){
