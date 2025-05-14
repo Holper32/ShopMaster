@@ -4,13 +4,75 @@
     <meta charset="UTF-8">
     <title>Список продаж - ShopMaster</title>
     <style>
-        /* Ваши стили остаются без изменений */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .search-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .search-form {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px;
+            margin-right: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .no-results {
+            text-align: center;
+            color: #666;
+        }
+        .back-button {
+            background-color: #555;
+        }
+        .back-button:hover {
+            background-color: #444;
+        }
+        .form-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
 <h1>Список продаж</h1>
 
 <div class="search-section">
+    <!-- Поиск по названию -->
     <div class="search-form">
         <form action="/sales/searchByNameContaining" method="get">
             <input type="text" name="name" placeholder="Введите название товара..." required>
@@ -18,6 +80,7 @@
         </form>
     </div>
 
+    <!-- Поиск по ID -->
     <div class="search-form">
         <form action="/sales/searchById" method="get">
             <input type="number" name="id" placeholder="Введите ID продажи..." min="1" required>
@@ -25,6 +88,16 @@
         </form>
     </div>
 
+    <!-- Поиск по дате (новый блок) -->
+    <div class="search-form">
+        <form action="/sales/searchByDataSales" method="get">
+            <input type="datetime-local" name="dateTime" step="1" required>
+            <button type="submit">Поиск по дате</button>
+            <div class="form-description">Формат: ДД.ММ.ГГГГ ЧЧ:ММ:СС</div>
+        </form>
+    </div>
+
+    <!-- Кнопка возврата -->
     <div>
         <a href="/sales">
             <button class="back-button">Вернуться к полному списку</button>
@@ -53,7 +126,7 @@
         <td th:text="${sale.count}"></td>
         <td th:text="${sale.price}"></td>
         <td th:text="${sale.count * sale.price}"></td>
-        <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm')}"></td>
+        <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm:ss')}"></td>
     </tr>
     </tbody>
 </table>

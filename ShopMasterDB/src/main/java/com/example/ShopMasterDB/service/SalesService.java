@@ -6,6 +6,7 @@ import com.example.ShopMasterDB.repository.SalesRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 @Service
@@ -26,6 +27,10 @@ public class SalesService {
     //поиск по айди
     public Optional<Sales> findById(Long id){
         return salesRepository.findById(id);
+    }
+    //поиск по дате
+    public List<Sales> findByDate(LocalDateTime dateTime) {
+        return salesRepository.findByDate(dateTime);
     }
 }
 

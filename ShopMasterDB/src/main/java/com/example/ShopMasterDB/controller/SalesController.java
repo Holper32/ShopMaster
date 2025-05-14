@@ -7,6 +7,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 
@@ -48,4 +50,16 @@ public class SalesController {
                         .orElse(Collections.emptyList()));
         return "sales";
     }
+    //новый метод по поиску товара по дате продажи
+    @GetMapping("/sales/searchByDataSales")
+    public String searchByDataSales(
+            @RequestParam LocalDateTime dateTime,
+            Model model
+            ) {
+        LocalDateTime truncatedDateTime = dateTime.truncatedTo(ChronoUnit.SECONDS);
+        List<Sales> sales = salesRepository.findByDate(truncatedDateTime);
+        model.addAttribute("sales", sales != null ? sales : Collections.emptyList());
+        return "sales";
+    }
+
 }
