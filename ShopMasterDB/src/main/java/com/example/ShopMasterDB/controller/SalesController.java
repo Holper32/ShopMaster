@@ -1,10 +1,8 @@
 package com.example.ShopMasterDB.controller;
 
-import com.example.ShopMasterDB.model.ProductDto;
-import com.example.ShopMasterDB.model.SaleDTO;
-import com.example.ShopMasterDB.model.Sales;
-import com.example.ShopMasterDB.model.SalesListDTO;
+import com.example.ShopMasterDB.model.*;
 import com.example.ShopMasterDB.repository.ProductGuideRepository;
+import com.example.ShopMasterDB.repository.ProductRepository;
 import com.example.ShopMasterDB.service.SalesService;
 import com.example.ShopMasterDB.repository.SalesRepository;
 import jakarta.validation.Valid;
@@ -27,11 +25,13 @@ public class SalesController {
     private final SalesRepository salesRepository;
     private final SalesService salesService;
     private final ProductGuideRepository productGuideRepository;
+    private final ProductRepository productRepository;
 
-    public SalesController(SalesRepository salesRepository, SalesService salesService, ProductGuideRepository productGuideRepository) {
+    public SalesController(SalesRepository salesRepository, SalesService salesService, ProductGuideRepository productGuideRepository, ProductRepository productRepository) {
         this.salesRepository = salesRepository;
         this.salesService = salesService;
         this.productGuideRepository = productGuideRepository;
+        this.productRepository = productRepository;
     }
 
     @GetMapping
@@ -83,25 +83,46 @@ public class SalesController {
             BindingResult result,
             Model model) {
 
-        // Проверка существования товаров
         for (int i = 0; i < saleListDTO.getSaleDTOList().size(); i++) {
             SaleDTO dto = saleListDTO.getSaleDTOList().get(i);
+
             if (!productGuideRepository.existsByName(dto.getProduct())) {
                 result.rejectValue("saleDTOList[" + i + "].product",
                         "error.product",
                         "Товар '" + dto.getProduct() + "' не найден в справочнике");
+                continue;
+            }
+
+            Optional<Product> productOpt = productRepository.findByName(dto.getProduct());
+            if (!productOpt.isPresent()) {
+                result.rejectValue("saleDTOList[" + i + "].count",
+                        "error.count",
+                        "Товар '" + dto.getProduct() + "' отсутствует на складе");
+            } else if (productOpt.get().getCount() < dto.getCount()) {
+                result.rejectValue("saleDTOList[" + i + "].count",
+                        "error.count",
+                        "Недостаточно товара '" + dto.getProduct() +
+                                "'. Доступно: " + productOpt.get().getCount());
             }
         }
 
         if (result.hasErrors()) {
             model.addAttribute("sales", salesRepository.findAll());
             model.addAttribute("allGuideProducts", productGuideRepository.findAll());
+            model.addAttribute("allProducts", productRepository.findAll());
             return "sales";
         }
 
-        // Сохранение продаж
-        for (SaleDTO dto : saleListDTO.getSaleDTOList()) {
-            salesService.addSaleFromProductGuide(dto);
+        try {
+            for (SaleDTO dto : saleListDTO.getSaleDTOList()) {
+                salesService.addSaleFromProductGuide(dto);
+            }
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("sales", salesRepository.findAll());
+            model.addAttribute("allGuideProducts", productGuideRepository.findAll());
+            model.addAttribute("allProducts", productRepository.findAll());
+            return "sales";
         }
 
         return "redirect:/sales?success";
