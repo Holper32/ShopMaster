@@ -12,6 +12,9 @@ public class Product {
     private String name;
     private int count;
     private int price;
+
+
+
     public Product(Long id, String name, int count, int price) {
         this.id = id;
         this.name = name;
@@ -26,6 +29,10 @@ public class Product {
     public Long getId() {
         return id;
     }
+
+
+
+
 
     public void setId(Long id) {
         this.id = id;
