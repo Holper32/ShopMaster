@@ -71,6 +71,8 @@ public class SalesController {
         }
 
         model.addAttribute("sales", sales);
+        model.addAttribute("saleListDTO",new  SalesListDTO()); // Исправлено имя атрибута
+        model.addAttribute("allGuideProducts", productGuideRepository.findAll());
         return "sales";
     }
 
