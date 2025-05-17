@@ -7,13 +7,13 @@ import java.time.LocalDateTime;
 @Table(name = "sale")
 public class Sales {
 
+    @Column(name = "id") // соответствует столбцу id в БД
+    private Long productId;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_S") // соответствует столбцу id_S в БД
+    @Column(name = "id_s") // соответствует столбцу id_S в БД
     private Long id_S;
-
-    @Column(name = "id") // соответствует столбцу id в БД
-    private Long id;
 
     @Column(name = "name") // соответствует столбцу name в БД
     private String name;
@@ -30,29 +30,29 @@ public class Sales {
     public Sales() {
     }
 
-    public Sales(Long id, String name, int count, int price, LocalDateTime date) {
-        this.id = id;
+    public Sales(Long productId, Long id_S, String name, int count, int price, LocalDateTime date) {
+        this.productId = productId;
+        this.id_S = id_S;
         this.name = name;
         this.count = count;
         this.price = price;
         this.date = date;
     }
 
-    // Геттеры и сеттеры
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
     public Long getId_S() {
         return id_S;
     }
 
     public void setId_S(Long id_S) {
         this.id_S = id_S;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getName() {
@@ -71,14 +71,6 @@ public class Sales {
         this.count = count;
     }
 
-    public int getPrice() {
-        return price;
-    }
-
-    public void setPrice(int price) {
-        this.price = price;
-    }
-
     public LocalDateTime getDate() {
         return date;
     }
@@ -87,15 +79,11 @@ public class Sales {
         this.date = date;
     }
 
-    @Override
-    public String toString() {
-        return "Sales{" +
-                "id_S=" + id_S +
-                ", id=" + id +
-                ", name='" + name + '\'' +
-                ", count=" + count +
-                ", price=" + price +
-                ", date=" + date +
-                '}';
+    public int getPrice() {
+        return price;
+    }
+
+    public void setPrice(int price) {
+        this.price = price;
     }
 }

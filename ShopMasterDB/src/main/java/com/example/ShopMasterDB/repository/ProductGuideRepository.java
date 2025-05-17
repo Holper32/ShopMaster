@@ -9,4 +9,5 @@ import java.util.Optional;
 
 public interface ProductGuideRepository extends JpaRepository<ProductGuide, Long> {
     Optional<ProductGuide> findByName(String name);
+    boolean existsByName(String name);
 }

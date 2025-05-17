@@ -31,7 +31,7 @@ public class SalesService {
 
     private Sales createSale(SaleDTO saleDTO, ProductGuide productGuide) {
         Sales sale = new Sales();
-        sale.setId(productGuide.getId());
+        sale.setProductId(productGuide.getId());
         sale.setName(productGuide.getName());
         sale.setCount(saleDTO.getCount());
         sale.setPrice(productGuide.getPrice());
@@ -39,7 +39,7 @@ public class SalesService {
         return salesRepository.save(sale);
     }
 
-    // Остальные методы остаются без изменений
+
     public List<Sales> findByName(String name) {
         return salesRepository.findAllByName(name);
     }
@@ -50,5 +50,8 @@ public class SalesService {
 
     public Optional<Sales> findById(Long id) {
         return salesRepository.findById(id);
+    }
+    public boolean existByName (String product) {
+        return salesRepository.findByName(product).isPresent();
     }
 }
