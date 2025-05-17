@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список товаров - ShopMaster</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .search-section {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .search-form {
+            margin-bottom: 10px;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 8px;
+            width: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .back-button {
+            background-color: #2196F3;
+        }
+        .back-button:hover {
+            background-color: #0b7dda;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            cursor: pointer;
+        }
+        th:hover {
+            background-color: #e6e6e6;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .no-results {
+            color: #666;
+            font-style: italic;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>Список товаров</h1>
+
+<div class="search-section">
+    <!-- Форма для поиска по названию -->
+    <div class="search-form">
+        <form action="/products/searchByNameContaining" method="get">
+            <input type="text" name="name" placeholder="Введите название товара..." required>
+            <button type="submit">Поиск по названию</button>
+        </form>
+    </div>
+
+    <!-- Форма для поиска по ID -->
+    <div class="search-form">
+        <form action="/products/searchById" method="get">
+            <input type="number" name="id" placeholder="Введите ID товара..." min="1" required>
+            <button type="submit">Поиск по ID</button>
+        </form>
+    </div>
+
+    <!-- Кнопка возврата к полному списку -->
+    <div>
+        <a th:href="@{/products(sortBy=${currentSort}, direction=${currentDirection})}">
+            <button class="back-button">Вернуться к полному списку</button>
+        </a>
+    </div>
+</div>
+
+<!-- Таблица с товарами -->
+<table>
+    <thead>
+    <tr>
+        <th><a th:href="@{/products(sortBy='id', direction=${currentSort == 'id' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">ID</a></th>
+        <th><a th:href="@{/products(sortBy='name', direction=${currentSort == 'name' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Название</a></th>
+        <th><a th:href="@{/products(sortBy='count', direction=${currentSort == 'count' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Количество</a></th>
+        <th><a th:href="@{/products(sortBy='price', direction=${currentSort == 'price' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Цена</a></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${products.empty}">
+        <td colspan="4" class="no-results">Товары не найдены</td>
+    </tr>
+    <tr th:each="product : ${products}">
+        <td th:text="${product.id}"></td>
+        <td th:text="${product.name}"></td>
+        <td th:text="${product.count}"></td>
+        <td th:text="${product.price}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
