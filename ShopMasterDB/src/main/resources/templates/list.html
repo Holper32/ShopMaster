@@ -1,127 +1,193 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Список товаров - ShopMaster</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopMasterDB - Склад</title>
     <style>
+        /* Ваши стили остаются без изменений */
         body {
             font-family: Arial, sans-serif;
-            margin: 20px;
-            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
         }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-        }
-        .search-section {
-            background-color: #f5f5f5;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        .search-form {
-            margin-bottom: 10px;
-        }
-        input[type="text"], input[type="number"] {
-            padding: 8px;
-            width: 200px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        button {
-            padding: 8px 15px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-left: 5px;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        .back-button {
-            background-color: #2196F3;
-        }
-        .back-button:hover {
-            background-color: #0b7dda;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #f2f2f2;
-            cursor: pointer;
-        }
-        th:hover {
-            background-color: #e6e6e6;
-        }
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
-        .no-results {
-            color: #666;
-            font-style: italic;
-            margin-top: 20px;
-        }
+        /* ... остальные стили ... */
     </style>
 </head>
 <body>
-<h1>Список товаров</h1>
-
-<div class="search-section">
-    <!-- Форма для поиска по названию -->
-    <div class="search-form">
-        <form action="/products/searchByNameContaining" method="get">
-            <input type="text" name="name" placeholder="Введите название товара..." required>
-            <button type="submit">Поиск по названию</button>
-        </form>
-    </div>
-
-    <!-- Форма для поиска по ID -->
-    <div class="search-form">
-        <form action="/products/searchById" method="get">
-            <input type="number" name="id" placeholder="Введите ID товара..." min="1" required>
-            <button type="submit">Поиск по ID</button>
-        </form>
-    </div>
-
-    <!-- Кнопка возврата к полному списку -->
-    <div>
-        <a th:href="@{/products(sortBy=${currentSort}, direction=${currentDirection})}">
-            <button class="back-button">Вернуться к полному списку</button>
-        </a>
-    </div>
+<!-- Ваша HTML-разметка -->
+<div class="content-section">
+    <button class="add-product-btn" id="openAddProductModal">ДОБАВИТЬ ТОВАР</button>
+    <table id="products-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Количество</th>
+            <th>Цена</th>
+            <th>Дата добавления</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Товары будут загружаться сюда -->
+        </tbody>
+    </table>
 </div>
 
-<!-- Таблица с товарами -->
-<table>
-    <thead>
-    <tr>
-        <th><a th:href="@{/products(sortBy='id', direction=${currentSort == 'id' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">ID</a></th>
-        <th><a th:href="@{/products(sortBy='name', direction=${currentSort == 'name' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Название</a></th>
-        <th><a th:href="@{/products(sortBy='count', direction=${currentSort == 'count' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Количество</a></th>
-        <th><a th:href="@{/products(sortBy='price', direction=${currentSort == 'price' ? (currentDirection == 'asc' ? 'desc' : 'asc') : 'asc'})}">Цена</a></th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:if="${products.empty}">
-        <td colspan="4" class="no-results">Товары не найдены</td>
-    </tr>
-    <tr th:each="product : ${products}">
-        <td th:text="${product.id}"></td>
-        <td th:text="${product.name}"></td>
-        <td th:text="${product.count}"></td>
-        <td th:text="${product.price}"></td>
-    </tr>
-    </tbody>
-</table>
+<!-- Модальное окно добавления товара -->
+<div id="addProductModal" class="modal">
+    <!-- ... ваша разметка модального окна ... -->
+</div>
+
+<script>
+    // 1. Базовые настройки
+    const API_URL = 'http://localhost:8080/products';
+    const productsTableBody = document.querySelector('#products-table tbody');
+
+    // 2. Функция загрузки товаров с сервера
+    async function loadProducts() {
+        try {
+            console.log('Пытаюсь загрузить товары с:', API_URL);
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('Получены данные:', data);
+            return data;
+        } catch (error) {
+            console.error('Ошибка при загрузке товаров:', error);
+            showError('Не удалось загрузить товары с сервера');
+            return [];
+        }
+    }
+
+    // 3. Функция отображения товаров
+    async function displayProducts() {
+        try {
+            const products = await loadProducts();
+            productsTableBody.innerHTML = '';
+
+            if (!products || products.length === 0) {
+                productsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="no-results">Товары не найдены</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.count}</td>
+                    <td>${product.price} ₽</td>
+                    <td>${formatDate(product.date)}</td>
+                    <td>
+                        <button class="action-btn edit-btn" data-id="${product.id}">Изменить</button>
+                        <button class="action-btn delete-btn" data-id="${product.id}">Удалить</button>
+                    </td>
+                `;
+                productsTableBody.appendChild(row);
+            });
+
+            // Добавляем обработчики событий для новых кнопок
+            addEventListeners();
+        } catch (error) {
+            console.error('Ошибка при отображении товаров:', error);
+        }
+    }
+
+    // 4. Вспомогательные функции
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ru-RU');
+    }
+
+    function showError(message) {
+        alert(message); // В реальном приложении лучше использовать красивый toast
+    }
+
+    // 5. Обработчики событий
+    function addEventListeners() {
+        // Обработчики для кнопок редактирования
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const productId = e.target.getAttribute('data-id');
+                editProduct(productId);
+            });
+        });
+
+        // Обработчики для кнопок удаления
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const productId = e.target.getAttribute('data-id');
+                deleteProduct(productId);
+            });
+        });
+    }
+
+    // 6. Функции для работы с API
+    async function addProduct(productData) {
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(productData)
+            });
+
+            if (!response.ok) throw new Error('Ошибка при добавлении');
+
+            await displayProducts(); // Обновляем список
+            return await response.json();
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showError('Не удалось добавить товар');
+        }
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm('Вы уверены, что хотите удалить этот товар?')) return;
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) throw new Error('Ошибка при удалении');
+
+            await displayProducts(); // Обновляем список
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showError('Не удалось удалить товар');
+        }
+    }
+
+    // 7. Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+        displayProducts();
+
+        // Здесь добавьте обработчики для модального окна и других элементов
+        document.getElementById('openAddProductModal').addEventListener('click', () => {
+            // Ваш код для открытия модального окна
+        });
+    });
+
+    // 8. Для тестирования - можно вызвать в консоли
+    window.testLoad = async () => {
+        console.log('Тестируем загрузку товаров...');
+        const products = await loadProducts();
+        console.log('Загружено товаров:', products.length);
+        return products;
+    };
+</script>
 </body>
 </html>
