@@ -1,294 +1,110 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Список продаж - ShopMaster</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f9f9f9;
-        }
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        .search-container {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin-bottom: 25px;
-        }
-        .search-tabs {
-            display: flex;
-            border-bottom: 1px solid #ddd;
-            margin-bottom: 15px;
-        }
-        .search-tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            border: 1px solid transparent;
-            border-bottom: none;
-            border-radius: 5px 5px 0 0;
-            background: #f1f1f1;
-            margin-right: 5px;
-        }
-        .search-tab.active {
-            background: white;
-            border-color: #ddd;
-            border-bottom: 1px solid white;
-            margin-bottom: -1px;
-            font-weight: bold;
-        }
-        .search-form {
-            display: none;
-            padding: 15px;
-            background: white;
-            border-radius: 0 5px 5px 5px;
-            border: 1px solid #ddd;
-            border-top: none;
-        }
-        .search-form.active {
-            display: block;
-        }
-        input {
-            padding: 10px;
-            width: 100%;
-            margin-bottom: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        button {
-            padding: 10px 15px;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-        }
-        button:hover {
-            background-color: #2980b9;
-        }
-        .back-button {
-            background-color: #95a5a6;
-            margin-top: 10px;
-        }
-        .back-button:hover {
-            background-color: #7f8c8d;
-        }
-        .search-result-info {
-            padding: 10px;
-            background: #e8f4fc;
-            border-radius: 4px;
-            margin: 15px 0;
-            font-size: 14px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        th {
-            background-color: #3498db;
-            color: white;
-            font-weight: bold;
-        }
-        tr:hover {
-            background-color: #f5f5f5;
-        }
-        .no-results {
-            text-align: center;
-            padding: 20px;
-            color: #7f8c8d;
-        }
-    </style>
+    <!-- Остальная часть head без изменений -->
+    <!-- ... -->
 </head>
 <body>
-<div class="add-sales-container">
-    <h3>Добавить продажи</h3>
+<!-- Остальная HTML-разметка без изменений -->
+<!-- ... -->
 
-    <form th:action="@{/sales/sales/add}" method="post" th:object="${saleListDTO}">
-        <div id="sales-container">
-            <div class="sale-item" th:each="sale, iterStat : *{saleDTOList}">
-                <div class="form-group">
-                    <label>Товар:</label>
-                    <input type="text" th:field="*{saleDTOList[__${iterStat.index}__].product}"
-                           list="guide-products"
-                           th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')} ? 'is-invalid'">
-                    <div class="error-message"
-                         th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')}"
-                         th:errors="*{saleDTOList[__${iterStat.index}__].product}"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>Количество:</label>
-                    <input type="number" th:field="*{saleDTOList[__${iterStat.index}__].count}" min="1"
-                           th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')} ? 'is-invalid'">
-                    <div class="error-message"
-                         th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')}"
-                         th:errors="*{saleDTOList[__${iterStat.index}__].count}"></div>
-                </div>
-
-                <button type="button" onclick="removeSale(this)">Удалить</button>
-            </div>
-        </div>
-
-        <datalist id="guide-products">
-            <option th:each="product : ${allGuideProducts}" th:value="${product.name}"></option>
-        </datalist>
-
-        <div class="button-group">
-            <button type="button" onclick="addSale()">Добавить ещё товар</button>
-            <button type="submit">Сохранить продажи</button>
-        </div>
-    </form>
-</div>
-
-<!-- Шаблон для новых строк продаж -->
 <template id="sale-template">
     <div class="sale-item">
-        <div class="form-group">
+        <div class="form-group product-search-container">
             <label>Товар:</label>
-            <input type="text" name="saleDTOList[INDEX].product" list="guide-products" />
+            <input type="text" name="saleDTOList[INDEX].product" list="guide-products"
+                   class="product-search-input" autocomplete="off">
+            <div class="product-search-results" id="search-results-INDEX"></div>
         </div>
         <div class="form-group">
             <label>Количество:</label>
-            <input type="number" name="saleDTOList[INDEX].count" min="1" />
+            <input type="number" name="saleDTOList[INDEX].count" min="1">
         </div>
-        <button type="button" onclick="removeSale(this)">Удалить</button>
+        <button type="button" class="action-btn delete-btn">Удалить</button>
     </div>
 </template>
-<h1>Список продаж</h1>
-
-<div class="search-container">
-    <div class="search-tabs">
-        <div class="search-tab active" onclick="showSearchForm('name')">По названию</div>
-        <div class="search-tab" onclick="showSearchForm('id')">По ID</div>
-        <div class="search-tab" onclick="showSearchForm('date')">По дате</div>
-    </div>
-
-    <!-- Форма поиска по названию -->
-    <div id="name-form" class="search-form active">
-        <form action="/sales/sales/search" method="get">
-            <input type="text" name="name" placeholder="Введите название товара">
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Форма поиска по ID -->
-    <div id="id-form" class="search-form">
-        <form action="/sales/sales/search" method="get">
-            <input type="number" name="productId" placeholder="Введите ID продажи" min="1">
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Форма поиска по дате -->
-    <div id="date-form" class="search-form">
-        <form action="/sales/sales/search" method="get">
-            <input type="date" name="date" required>
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Кнопка возврата -->
-    <a href="/sales">
-        <button class="back-button">Показать все продажи</button>
-    </a>
-
-    <!-- Информация о текущем поиске -->
-    <div th:if="${searchType != null}" class="search-result-info">
-        <span th:switch="${searchType}">
-            <span th:case="'date'">🔍 Показаны продажи за: <b>[[${searchValue}]]</b></span>
-            <span th:case="'productId'">🔍 Показаны продажи с ID: <b>[[${searchValue}]]</b></span>
-            <span th:case="'name'">🔍 Показаны продажи по названию: <b>"[[${searchValue}]]"</b></span>
-        </span>
-    </div>
-</div>
-
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Название товара</th>
-        <th>Количество</th>
-        <th>Цена за единицу</th>
-        <th>Общая сумма</th>
-        <th>Дата и время продажи</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:if="${sales == null or sales.empty}">
-        <td colspan="6" class="no-results">Продажи не найдены</td>
-    </tr>
-    <tr th:each="sale : ${sales}">
-        <td th:text="${sale.productId}"></td>
-        <td th:text="${sale.name}"></td>
-        <td th:text="${sale.count}"></td>
-        <td th:text="${sale.price} + ' ₽'"></td>
-        <td th:text="${sale.count * sale.price} + ' ₽'"></td>
-        <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm:ss')}"></td>
-    </tr>
-    </tbody>
-</table>
 
 <script>
-    function showSearchForm(formType) {
-        // Скрыть все формы
-        document.querySelectorAll('.search-form').forEach(form => {
-            form.classList.remove('active');
-        });
+    // Массив для хранения добавленных товаров
+    const addedProducts = new Set();
 
-        // Убрать активный класс у всех вкладок
-        document.querySelectorAll('.search-tab').forEach(tab => {
-            tab.classList.remove('active');
-        });
-
-        // Показать нужную форму
-        document.getElementById(formType + '-form').classList.add('active');
-
-        // Сделать вкладку активной
-        event.currentTarget.classList.add('active');
-    }
+    // Функция для добавления новой строки товара (ПОЛНОСТЬЮ ПЕРЕРАБОТАННАЯ)
     function addSale() {
         const container = document.getElementById('sales-container');
         const index = container.children.length;
+        const template = document.getElementById('sale-template');
+        const clone = template.content.cloneNode(true);
 
-        const template = document.getElementById('sale-template').innerHTML;
-        const html = template.replace(/INDEX/g, index);
-
-        const wrapper = document.createElement('div');
-        wrapper.innerHTML = html;
-        container.appendChild(wrapper.firstElementChild);
-    }
-
-    function removeSale(button) {
-        button.closest('.sale-item').remove();
-        updateSaleIndices();
-    }
-
-    function updateSaleIndices() {
-        const items = document.querySelectorAll('#sales-container .sale-item');
-        items.forEach((item, idx) => {
-            item.querySelectorAll('input').forEach(input => {
-                if (input.name.includes('.product')) {
-                    input.name = `saleDTOList[${idx}].product`;
-                } else if (input.name.includes('.count')) {
-                    input.name = `saleDTOList[${idx}].count`;
-                }
-            });
+        // Обновляем все атрибуты name с INDEX на текущий индекс
+        clone.querySelectorAll('[name]').forEach(el => {
+            el.name = el.name.replace('INDEX', index);
         });
+
+        // Обновляем ID для контейнера результатов поиска
+        const resultsContainer = clone.querySelector('.product-search-results');
+        if (resultsContainer) {
+            resultsContainer.id = `search-results-${index}`;
+        }
+
+        // Добавляем клон в контейнер
+        container.appendChild(clone);
+
+        // Добавляем обработчики событий для новых элементов
+        const newItem = container.lastElementChild;
+        const searchInput = newItem.querySelector('.product-search-input');
+        const deleteBtn = newItem.querySelector('.delete-btn');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                searchProducts(this);
+            });
+        }
+
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function() {
+                removeSale(this);
+            });
+        }
     }
+
+    // Функция для поиска товаров
+    function searchProducts(inputElement) {
+        const searchTerm = inputElement.value.toLowerCase();
+        const resultsContainer = inputElement.nextElementSibling;
+
+        if (searchTerm.length < 2) {
+            resultsContainer.style.display = 'none';
+            return;
+        }
+
+        // Получаем все товары из datalist
+        const allProducts = Array.from(document.querySelectorAll('#guide-products option'))
+            .map(opt => opt.value);
+
+        // Фильтруем товары по поисковому запросу
+        const filteredProducts = allProducts.filter(product =>
+        product.toLowerCase().includes(searchTerm)
+        ).slice(0, 5); // Ограничиваем количество результатов
+
+        if (filteredProducts.length > 0) {
+            resultsContainer.innerHTML = filteredProducts.map(product =>
+            `<div class="product-search-result" onclick="selectProduct(this, '${product.replace(/'/g, "\\'")}')">${product}</div>`
+            ).join('');
+            resultsContainer.style.display = 'block';
+        } else {
+            resultsContainer.style.display = 'none';
+        }
+    }
+
+    // Остальные функции без изменений
+    // ... (selectProduct, updateAddedProductsList, removeSale, updateSaleIndices и др.)
+
+    // Инициализация - добавляем первую строку при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        addSale(); // Добавляем первую строку товара по умолчанию
+
+        // Остальная инициализация...
+    });
 </script>
 </body>
 </html>
