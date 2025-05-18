@@ -3,162 +3,355 @@
 <head>
     <meta charset="UTF-8">
     <title>Admin Panel</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <!-- иконки имба -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
     <style>
-        .error { color: red; font-size: 0.9em; }
-        .success { color: green; font-size: 0.9em; }
-        .form-group { margin-bottom: 15px; }
-        input.invalid { border: 1px solid red; }
-        .hidden { display: none; }
-        .product-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
-        .button-group { margin-top: 10px; }
+        .navbar-custom {
+            background-color: #6f42c1; 
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link {
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-link:hover {
+            color: #d1c4e9; 
+        }
+        .logout-btn {
+            background-color: #343a40; 
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .logout-btn:hover {
+            background-color: #ffffff; 
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f0ff;
+            margin: 0;
+            padding: 20px;
+            color: #4a2d7a;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(106, 58, 178, 0.1);
+        }
+        
+        h1, h2 {
+            color: #6a3ab2;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            border-bottom: 2px solid #e0d0ff;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            margin-top: 30px;
+            font-size: 1.5em;
+        }
+        
+        .error { 
+            color: #ff3860; 
+            font-size: 0.9em; 
+            margin-top: 5px;
+        }
+        
+        .success { 
+            color: #28a745; 
+            font-size: 1em; 
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+        }
+        
+        .form-group { 
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #5e4b8b;
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1c4e9;
+            border-radius: 5px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        
+        input.invalid { 
+            border: 1px solid #ff3860;
+            background-color: #fff5f5;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #9c6ade;
+            box-shadow: 0 0 0 2px rgba(156, 106, 222, 0.2);
+        }
+        
+        button {
+            background-color: #6a3ab2;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #5e2da0;
+        }
+        
+        .hidden { 
+            display: none; 
+        }
+        
+        .product-item { 
+            border: 1px solid #d1c4e9; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border-radius: 5px;
+            background-color: #faf5ff;
+        }
+        
+        .button-group { 
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .button-group button {
+            flex: 1;
+        }
+        
+        datalist {
+            display: none;
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 50px;
+            color: #6a3ab2;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 2em;
+        }
+        
+        .back-link:hover {
+        text-decoration: underline;
+        text-decoration-color: #db345b;
+        text-underline-offset: 4px;
+        color: #5e2da0;
+        transform: translateY(-1px);
+        transition: all 0.2s ease;
+    }
     </style>
 </head>
 <body>
-<h1>Панель администратора</h1>
-
-<!-- Сообщение об успехе -->
-<div th:if="${successMessage}" class="success" th:text = "${successMessage}"></div>
-
-<!-- Форма добавления пользователя -->
-<form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
-    <div class="form-group">
-        <label>Логин:</label>
-        <input type="text" th:field="*{username}"
-               th:classappend="${#fields.hasErrors('username')} ? 'invalid'">
-        <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-    </div>
-
-    <div class="form-group">
-        <label>Пароль:</label>
-        <input type="password" th:field="*{password}"
-               th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
-        <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-    </div>
-
-    <div class="form-group">
-        <label>Роль:</label>
-        <select th:field="*{role}">
-            <option value="" disabled selected>Выберите роль</option>
-            <option value="ADMIN">Администратор</option>
-            <option value="USER">Пользователь</option>
-        </select>
-        <div class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
-    </div>
-
-    <button type="submit">Добавить пользователя</button>
-</form>
-
-<!-- Форма добавления товара в справочник -->
-<h2>Добавление товара</h2>
-<form th:action="@{/admin/add-product}" method="post" th:object="${newProduct}">
-    <div class="form-group">
-        <label>ID:</label>
-        <input type="number" th:field="*{id}"
-               th:classappend="${#fields.hasErrors('id')} ? 'invalid'">
-        <div class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></div>
-    </div>
-
-    <div class="form-group">
-        <label>Название:</label>
-        <input type="text" th:field="*{name}"
-               th:classappend="${#fields.hasErrors('name')} ? 'invalid'">
-        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-    </div>
-
-    <div class="form-group">
-        <label>Цена:</label>
-        <input type="number" th:field="*{price}"
-               th:classappend="${#fields.hasErrors('price')} ? 'invalid'">
-        <div class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
-    </div>
-
-    <button type="submit">Добавить товар</button>
-
-</form>
-<h2>Приход товара</h2>
-
-<form th:action="@{/admin/add-products}" method="post" th:object="${productList}">
-    <div id="product-container">
-        <div class="product-item" th:each="product, iterStat : *{products}">
-            <div class="form-group">
-                <label>Название:</label>
-                <input type="text" th:field="*{products[__${iterStat.index}__].name}" list="guide-products"
-                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].name')} ? 'invalid'">
-                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].name')}"
-                     th:errors="*{products[__${iterStat.index}__].name}"></div>
+<div class="container">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                    <i class="bi bi-shop"></i>
+                    ShopMasterDB
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMob">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMob">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="products">
+                                <i class="bi bi-box-seam"></i>
+                                Склад
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="sales">
+                                <i class="bi bi-cart"></i>
+                                Продажи
+                            </a>
+                        </li>
+                    </ul>
+                    <a class="btn logout-btn" href="login">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
             </div>
+        </nav>
+    <h1>Панель администратора</h1>
 
-            <div class="form-group">
-                <label>Количество:</label>
-                <input type="number" th:field="*{products[__${iterStat.index}__].count}"
-                       th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].count')} ? 'invalid'">
-                <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].count')}"
-                     th:errors="*{products[__${iterStat.index}__].count}"></div>
-            </div>
+    <!-- Сообщение об успехе -->
+    <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
 
-            <button type="button" onclick="removeProduct(this)">Удалить</button>
+    <!-- Форма добавления пользователя -->
+    <h2>Добавление пользователя</h2>
+    <form th:action="@{/admin/add-user}" method="post" th:object="${newUser}">
+        <div class="form-group">
+            <label>Логин:</label>
+            <input type="text" th:field="*{username}"
+                   th:classappend="${#fields.hasErrors('username')} ? 'invalid'">
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
         </div>
-    </div>
 
-    <datalist id="guide-products">
-        <option th:each="p : ${allGuideProducts}" th:value="${p.name}"></option>
-    </datalist>
+        <div class="form-group">
+            <label>Пароль:</label>
+            <input type="password" th:field="*{password}"
+                   th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
 
-    <div class="button-group">
-        <button type="button" onclick="addProduct()">Добавить ещё товар</button>
-        <button type="submit">Сохранить приход</button>
-    </div>
-</form>
+        <div class="form-group">
+            <label>Роль:</label>
+            <select th:field="*{role}">
+                <option value="" disabled selected>Выберите роль</option>
+                <option value="ADMIN">Администратор</option>
+                <option value="USER">Пользователь</option>
+            </select>
+            <div class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+        </div>
 
-<!-- ШАБЛОН ДЛЯ ДОБАВЛЕНИЯ НОВОГО ТОВАРА -->
-<template id="product-template">
-    <div class="product-item">
+        <button type="submit" style="background-color: #db345b;">Добавить пользователя</button>
+    </form>
+
+    <!-- Форма добавления товара в справочник -->
+    <h2>Добавление товара в каталог</h2>
+    <form th:action="@{/admin/add-product}" method="post" th:object="${newProduct}">
+        <div class="form-group">
+            <label>ID:</label>
+            <input type="number" th:field="*{id}"
+                   th:classappend="${#fields.hasErrors('id')} ? 'invalid'">
+            <div class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></div>
+        </div>
+
         <div class="form-group">
             <label>Название:</label>
-            <input type="text" name="products[INDEX].name" list="guide-products" />
+            <input type="text" th:field="*{name}"
+                   th:classappend="${#fields.hasErrors('name')} ? 'invalid'">
+            <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
         </div>
+
         <div class="form-group">
-            <label>Количество:</label>
-            <input type="number" name="products[INDEX].count" />
+            <label>Цена:</label>
+            <input type="number" th:field="*{price}"
+                   th:classappend="${#fields.hasErrors('price')} ? 'invalid'">
+            <div class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
         </div>
-        <button type="button" onclick="removeProduct(this)">Удалить</button>
-    </div>
-</template>
 
-<script>
-    function addProduct() {
-        const container = document.getElementById('product-container');
-        const index = container.children.length;
+        <button type="submit">Добавить товар</button>
+    </form>
 
-        const template = document.getElementById('product-template').innerHTML;
-        const html = template.replace(/INDEX/g, index);
+    <h2>Приход товара на склад</h2>
+    <form th:action="@{/admin/add-products}" method="post" th:object="${productList}">
+        <div id="product-container">
+            <div class="product-item" th:each="product, iterStat : *{products}">
+                <div class="form-group">
+                    <label>Название:</label>
+                    <input type="text" th:field="*{products[__${iterStat.index}__].name}" list="guide-products"
+                           th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].name')} ? 'invalid'">
+                    <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].name')}"
+                         th:errors="*{products[__${iterStat.index}__].name}"></div>
+                </div>
 
-        const wrapper = document.createElement('div');
-        wrapper.innerHTML = html;
-        container.appendChild(wrapper.firstElementChild);
-    }
+                <div class="form-group">
+                    <label>Количество:</label>
+                    <input type="number" th:field="*{products[__${iterStat.index}__].count}"
+                           th:classappend="${#fields.hasErrors('products[' + iterStat.index + '].count')} ? 'invalid'">
+                    <div class="error" th:if="${#fields.hasErrors('products[' + iterStat.index + '].count')}"
+                         th:errors="*{products[__${iterStat.index}__].count}"></div>
+                </div>
 
-    function removeProduct(button) {
-        button.closest('.product-item').remove();
-        updateFieldIndices();
-    }
+                <button type="button" onclick="removeProduct(this)" style="background-color: #ff3860;">Удалить</button>
+            </div>
+        </div>
 
-    function updateFieldIndices() {
-        const items = document.querySelectorAll('#product-container .product-item');
-        items.forEach((item, idx) => {
-            item.querySelectorAll('input').forEach(input => {
-                if (input.name.includes('.name')) {
-                    input.name = `products[${idx}].name`;
-                } else if (input.name.includes('.count')) {
-                    input.name = `products[${idx}].count`;
-                }
+        <datalist id="guide-products">
+            <option th:each="p : ${allGuideProducts}" th:value="${p.name}"></option>
+        </datalist>
+
+        <div class="button-group">
+            <button type="button" onclick="addProduct()" style="background-color: #4b087e9c;">Добавить ещё товар</button>
+            <button type="submit" style="background-color: #4b087e9c;">Сохранить приход</button>
+        </div>
+    </form>
+
+    <!-- ШАБЛОН ДЛЯ ДОБАВЛЕНИЯ НОВОГО ТОВАРА -->
+    <template id="product-template">
+        <div class="product-item">
+            <div class="form-group">
+                <label>Название:</label>
+                <input type="text" name="products[INDEX].name" list="guide-products" />
+            </div>
+            <div class="form-group">
+                <label>Количество:</label>
+                <input type="number" name="products[INDEX].count" />
+            </div>
+            <button type="button" onclick="removeProduct(this)" style="background-color: #ff3860;">Удалить</button>
+        </div>
+    </template>
+
+    <script>
+        function addProduct() {
+            const container = document.getElementById('product-container');
+            const index = container.children.length;
+
+            const template = document.getElementById('product-template').innerHTML;
+            const html = template.replace(/INDEX/g, index);
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            container.appendChild(wrapper.firstElementChild);
+        }
+
+        function removeProduct(button) {
+            button.closest('.product-item').remove();
+            updateFieldIndices();
+        }
+
+        function updateFieldIndices() {
+            const items = document.querySelectorAll('#product-container .product-item');
+            items.forEach((item, idx) => {
+                item.querySelectorAll('input').forEach(input => {
+                    if (input.name.includes('.name')) {
+                        input.name = `products[${idx}].name`;
+                    } else if (input.name.includes('.count')) {
+                        input.name = `products[${idx}].count`;
+                    }
+                });
             });
-        });
-    }
-</script>
+        }
+    </script>
 
-
-
+    <!--ссылка на главную страницу -->
+    <a th:href="main" class="back-link">Вернуться на главную</a>
+</div>
 </body>
 </html>
-
