@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Список продаж - ShopMaster</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <!-- иконки имба -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <style>
+
+        .navbar-custom {
+            background-color: #6f42c1;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link {
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-link:hover {
+            color: #d1c4e9;
+        }
+        .logout-btn {
+            background-color: #343a40;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .logout-btn:hover {
+            background-color: #ffffff;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .search-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .search-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .search-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            background: #f1f1f1;
+            margin-right: 5px;
+        }
+        .search-tab.active {
+            background: white;
+            border-color: #ddd;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+            font-weight: bold;
+        }
+        .search-form {
+            display: none;
+            padding: 15px;
+            background: white;
+            border-radius: 0 5px 5px 5px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        .search-form.active {
+            display: block;
+        }
+        input {
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #6f42c1;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #6f42c1;
+        }
+        .back-button {
+            background-color: #95a5a6;
+            margin-top: 10px;
+        }
+        .back-button:hover {
+            background-color: #7f8c8d;
+        }
+        .search-result-info {
+            padding: 10px;
+            background: #e8f4fc;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #6f42c1;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="main">
+                <i class="bi bi-shop"></i>
+                ShopMasterDB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMob">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMob">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/main">
+                            <i class="bi bi-house"></i>
+                            Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">
+                            <i class="bi bi-box-seam"></i>
+                            Склад
+                        </a>
+                    </li>
+                </ul>
+                <a class="btn logout-btn" href="/login">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    <div class="add-sales-container">
+        <h3>Добавить продажи</h3>
+
+        <form th:action="@{/sales/sales/add}" method="post" th:object="${saleListDTO}">
+            <div id="sales-container">
+                <div class="sale-item" th:each="sale, iterStat : *{saleDTOList}">
+                    <div class="form-group">
+                        <label>Товар:</label>
+                        <input type="text" th:field="*{saleDTOList[__${iterStat.index}__].product}"
+                               list="guide-products"
+                               th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')} ? 'is-invalid'">
+                        <div class="error-message"
+                             th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')}"
+                             th:errors="*{saleDTOList[__${iterStat.index}__].product}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Количество:</label>
+                        <input type="number" th:field="*{saleDTOList[__${iterStat.index}__].count}" min="1"
+                               th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')} ? 'is-invalid'">
+                        <div class="error-message"
+                             th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')}"
+                             th:errors="*{saleDTOList[__${iterStat.index}__].count}"></div>
+                    </div>
+
+                    <button type="button" onclick="removeSale(this)">Удалить</button>
+                </div>
+            </div>
+
+            <datalist id="guide-products">
+                <option th:each="product : ${allGuideProducts}" th:value="${product.name}"></option>
+            </datalist>
+
+            <div class="button-group">
+                <button type="button" onclick="addSale()">Добавить ещё товар</button>
+                <button type="submit">Сохранить продажи</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Шаблон для новых строк продаж -->
+    <template id="sale-template">
+        <div class="sale-item">
+            <div class="form-group">
+                <label>Товар:</label>
+                <input type="text" name="saleDTOList[INDEX].product" list="guide-products" />
+            </div>
+            <div class="form-group">
+                <label>Количество:</label>
+                <input type="number" name="saleDTOList[INDEX].count" min="1" />
+            </div>
+            <button type="button" onclick="removeSale(this)">Удалить</button>
+        </div>
+    </template>
+    <h1>Список продаж</h1>
+
+    <div class="search-container">
+        <div class="search-tabs">
+            <div class="search-tab active" onclick="showSearchForm('name')">По названию</div>
+            <div class="search-tab" onclick="showSearchForm('id')">По ID</div>
+            <div class="search-tab" onclick="showSearchForm('date')">По дате</div>
+        </div>
+
+        <!-- Форма поиска по названию -->
+        <div id="name-form" class="search-form active">
+            <form action="/sales/sales/search" method="get">
+                <input type="text" name="name" placeholder="Введите название товара">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Форма поиска по ID -->
+        <div id="id-form" class="search-form">
+            <form action="/sales/sales/search" method="get">
+                <input type="number" name="productId" placeholder="Введите ID продажи" min="1">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Форма поиска по дате -->
+        <div id="date-form" class="search-form">
+            <form action="/sales/sales/search" method="get">
+                <input type="date" name="date" required>
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Кнопка возврата -->
+        <a href="/sales">
+            <button class="back-button">Показать все продажи</button>
+        </a>
+
+        <!-- Информация о текущем поиске -->
+        <div th:if="${searchType != null}" class="search-result-info">
+            <span th:switch="${searchType}">
+                <span th:case="'date'">🔍 Показаны продажи за: <b>[[${searchValue}]]</b></span>
+                <span th:case="'productId'">🔍 Показаны продажи с ID: <b>[[${searchValue}]]</b></span>
+                <span th:case="'name'">🔍 Показаны продажи по названию: <b>"[[${searchValue}]]"</b></span>
+            </span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название товара</th>
+            <th>Количество</th>
+            <th>Цена за единицу</th>
+            <th>Общая сумма</th>
+            <th>Дата и время продажи</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${sales == null or sales.empty}">
+        <   td colspan="6" class="no-results">Продажи не найдены</td>
+        </tr>
+        <tr th:each="sale : ${sales}">
+            <td th:text="${sale.productId}"></td>
+            <td th:text="${sale.name}"></td>
+            <td th:text="${sale.count}"></td>
+            <td th:text="${sale.price} + ' ₽'"></td>
+            <td th:text="${sale.count * sale.price} + ' ₽'"></td>
+            <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm:ss')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+<script>
+    function showSearchForm(formType) {
+        // Скрыть все формы
+        document.querySelectorAll('.search-form').forEach(form => {
+            form.classList.remove('active');
+        });
+
+        // Убрать активный класс у всех вкладок
+        document.querySelectorAll('.search-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Показать нужную форму
+        document.getElementById(formType + '-form').classList.add('active');
+
+        // Сделать вкладку активной
+        event.currentTarget.classList.add('active');
+    }
+    function addSale() {
+        const container = document.getElementById('sales-container');
+        const index = container.children.length;
+
+        const template = document.getElementById('sale-template').innerHTML;
+        const html = template.replace(/INDEX/g, index);
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html;
+        container.appendChild(wrapper.firstElementChild);
+    }
+
+    function removeSale(button) {
+        button.closest('.sale-item').remove();
+        updateSaleIndices();
+    }
+
+    function updateSaleIndices() {
+        const items = document.querySelectorAll('#sales-container .sale-item');
+        items.forEach((item, idx) => {
+            item.querySelectorAll('input').forEach(input => {
+                if (input.name.includes('.product')) {
+                    input.name = `saleDTOList[${idx}].product`;
+                } else if (input.name.includes('.count')) {
+                    input.name = `saleDTOList[${idx}].count`;
+                }
+            });
+        });
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ShopMasterDB - Панель управления</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <!-- иконки имба -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            padding-top: 20px;
+            background-color: #f8f9fa;
+        }
+        .navbar-custom {
+            background-color: #6f42c1; 
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link {
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-link:hover {
+            color: #d1c4e9; 
+        }
+        .logout-btn {
+            background-color: #343a40; 
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .logout-btn:hover {
+            background-color: #ffffff; 
+        }
+        .welcome-card {
+            border-left: 4px solid #6f42c1; 
+            transition: all 0.3s ease;
+        }
+        .welcome-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .bg-purple { 
+            background-color: #6f42c1 !important;
+        }
+        .text-purple {
+            color: #6f42c1 !important; 
+        }
+        .admin-panel-btn {
+            padding: 1rem;
+            font-size: 1.2rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- navbar tipo -->
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="/main">
+                    <i class="bi bi-shop"></i>
+                    ShopMasterDB
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMob">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMob">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/products">
+                                <i class="bi bi-box-seam"></i>
+                                Склад
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/sales">
+                                <i class="bi bi-cart"></i>
+                                Продажи
+                            </a>
+                        </li>
+                    </ul>
+                    <a class="btn logout-btn" href="/login">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- osnov -->
+        <div class="card welcome-card mb-4">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-info-circle text-purple me-3" style="font-size: 2.5rem;"></i>
+                    <div>
+                        <h4 class="card-title text-purple">Добро пожаловать в систему ShopMasterDB!</h4>
+                        <p class="card-text">Выберите раздел в меню навигации для работы с системой.</p>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6 mb-3">
+                                <a href="/products" class="card h-100 text-decoration-none text-dark">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-box-seam text-purple me-2"></i>
+                                            <h5 class="card-title mb-0">Управление складом</h5>
+                                        </div>
+                                        <p class="card-text text-muted mt-2">Просмотр и управление товарами на складе</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="/sales" class="card h-100 text-decoration-none text-dark">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-cart text-success me-2"></i>
+                                            <h5 class="card-title mb-0">Продажи</h5>
+                                        </div>
+                                        <p class="card-text text-muted mt-2">Оформление продаж и просмотр истории</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <<div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary" th:text="${dengi} + ' ₽'"></h3>
+                    <p class="text-muted mb-0"><i class="bi bi-currency-dollar"></i> Выручка за день</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success" th:text="${sales}"></h3>
+                    <p class="text-muted mb-0"><i class="bi bi-cart-check"></i> Продаж сегодня <span th:text="${date}"></span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning" th:text="${items}"></h3>
+                    <p class="text-muted mb-0"><i class="bi bi-exclamation-triangle"></i> Товаров на складе</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        
+        <!-- Admin Panel -->
+        <a href="admin" class="btn btn-danger admin-panel-btn">
+            <i class="bi bi-shield-lock"></i> ADMIN PANEL
+        </a>
+    </div>
+
+    <!-- Bootstrap 5 neznay zach eto -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.min.js" integrity="sha384-VQqxDN0EQCkWoxt/0vsQvZswzTHUVOImccYmSyhJTp7kGtPed0Qcx8rK9h9YEgx+" crossorigin="anonymous"></script>
+</body>
+</html>
