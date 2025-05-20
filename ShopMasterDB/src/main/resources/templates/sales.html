@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Список продаж - ShopMaster</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -145,165 +146,166 @@
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5">
-    <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-            <i class="bi bi-shop"></i>
-            ShopMasterDB
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMob">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarMob">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="main">
-                        <i class="bi bi-house"></i>
-                        Главная
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="products">
-                        <i class="bi bi-box-seam"></i>
-                        Склад
-                    </a>
-                </li>
-            </ul>
-            <a class="btn logout-btn" href="login">
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
+<div class="container">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-5">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="main">
+                <i class="bi bi-shop"></i>
+                ShopMasterDB
             </a>
-        </div>
-    </div>
-</nav>
-<div class="add-sales-container">
-    <h3>Добавить продажи</h3>
-
-    <form th:action="@{/sales/sales/add}" method="post" th:object="${saleListDTO}">
-        <div id="sales-container">
-            <div class="sale-item" th:each="sale, iterStat : *{saleDTOList}">
-                <div class="form-group">
-                    <label>Товар:</label>
-                    <input type="text" th:field="*{saleDTOList[__${iterStat.index}__].product}"
-                           list="guide-products"
-                           th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')} ? 'is-invalid'">
-                    <div class="error-message"
-                         th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')}"
-                         th:errors="*{saleDTOList[__${iterStat.index}__].product}"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>Количество:</label>
-                    <input type="number" th:field="*{saleDTOList[__${iterStat.index}__].count}" min="1"
-                           th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')} ? 'is-invalid'">
-                    <div class="error-message"
-                         th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')}"
-                         th:errors="*{saleDTOList[__${iterStat.index}__].count}"></div>
-                </div>
-
-                <button type="button" onclick="removeSale(this)">Удалить</button>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMob">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMob">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/main">
+                            <i class="bi bi-house"></i>
+                            Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">
+                            <i class="bi bi-box-seam"></i>
+                            Склад
+                        </a>
+                    </li>
+                </ul>
+                <a class="btn logout-btn" href="/login">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Logout
+                </a>
             </div>
         </div>
+    </nav>
+    <div class="add-sales-container">
+        <h3>Добавить продажи</h3>
 
-        <datalist id="guide-products">
-            <option th:each="product : ${allGuideProducts}" th:value="${product.name}"></option>
-        </datalist>
+        <form th:action="@{/sales/sales/add}" method="post" th:object="${saleListDTO}">
+            <div id="sales-container">
+                <div class="sale-item" th:each="sale, iterStat : *{saleDTOList}">
+                    <div class="form-group">
+                        <label>Товар:</label>
+                        <input type="text" th:field="*{saleDTOList[__${iterStat.index}__].product}"
+                               list="guide-products"
+                               th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')} ? 'is-invalid'">
+                        <div class="error-message"
+                             th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].product')}"
+                             th:errors="*{saleDTOList[__${iterStat.index}__].product}"></div>
+                    </div>
 
-        <div class="button-group">
-            <button type="button" onclick="addSale()">Добавить ещё товар</button>
-            <button type="submit">Сохранить продажи</button>
+                    <div class="form-group">
+                        <label>Количество:</label>
+                        <input type="number" th:field="*{saleDTOList[__${iterStat.index}__].count}" min="1"
+                               th:classappend="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')} ? 'is-invalid'">
+                        <div class="error-message"
+                             th:if="${#fields.hasErrors('saleDTOList[' + iterStat.index + '].count')}"
+                             th:errors="*{saleDTOList[__${iterStat.index}__].count}"></div>
+                    </div>
+
+                    <button type="button" onclick="removeSale(this)">Удалить</button>
+                </div>
+            </div>
+
+            <datalist id="guide-products">
+                <option th:each="product : ${allGuideProducts}" th:value="${product.name}"></option>
+            </datalist>
+
+            <div class="button-group">
+                <button type="button" onclick="addSale()">Добавить ещё товар</button>
+                <button type="submit">Сохранить продажи</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Шаблон для новых строк продаж -->
+    <template id="sale-template">
+        <div class="sale-item">
+            <div class="form-group">
+                <label>Товар:</label>
+                <input type="text" name="saleDTOList[INDEX].product" list="guide-products" />
+            </div>
+            <div class="form-group">
+                <label>Количество:</label>
+                <input type="number" name="saleDTOList[INDEX].count" min="1" />
+            </div>
+            <button type="button" onclick="removeSale(this)">Удалить</button>
         </div>
-    </form>
+    </template>
+    <h1>Список продаж</h1>
+
+    <div class="search-container">
+        <div class="search-tabs">
+            <div class="search-tab active" onclick="showSearchForm('name')">По названию</div>
+            <div class="search-tab" onclick="showSearchForm('id')">По ID</div>
+            <div class="search-tab" onclick="showSearchForm('date')">По дате</div>
+        </div>
+
+        <!-- Форма поиска по названию -->
+        <div id="name-form" class="search-form active">
+            <form action="/sales/sales/search" method="get">
+                <input type="text" name="name" placeholder="Введите название товара">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Форма поиска по ID -->
+        <div id="id-form" class="search-form">
+            <form action="/sales/sales/search" method="get">
+                <input type="number" name="productId" placeholder="Введите ID продажи" min="1">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Форма поиска по дате -->
+        <div id="date-form" class="search-form">
+            <form action="/sales/sales/search" method="get">
+                <input type="date" name="date" required>
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+
+        <!-- Кнопка возврата -->
+        <a href="/sales">
+            <button class="back-button">Показать все продажи</button>
+        </a>
+
+        <!-- Информация о текущем поиске -->
+        <div th:if="${searchType != null}" class="search-result-info">
+            <span th:switch="${searchType}">
+                <span th:case="'date'">🔍 Показаны продажи за: <b>[[${searchValue}]]</b></span>
+                <span th:case="'productId'">🔍 Показаны продажи с ID: <b>[[${searchValue}]]</b></span>
+                <span th:case="'name'">🔍 Показаны продажи по названию: <b>"[[${searchValue}]]"</b></span>
+            </span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название товара</th>
+            <th>Количество</th>
+            <th>Цена за единицу</th>
+            <th>Общая сумма</th>
+            <th>Дата и время продажи</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${sales == null or sales.empty}">
+        <   td colspan="6" class="no-results">Продажи не найдены</td>
+        </tr>
+        <tr th:each="sale : ${sales}">
+            <td th:text="${sale.productId}"></td>
+            <td th:text="${sale.name}"></td>
+            <td th:text="${sale.count}"></td>
+            <td th:text="${sale.price} + ' ₽'"></td>
+            <td th:text="${sale.count * sale.price} + ' ₽'"></td>
+            <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm:ss')}"></td>
+        </tr>
+        </tbody>
+    </table>
 </div>
-
-<!-- Шаблон для новых строк продаж -->
-<template id="sale-template">
-    <div class="sale-item">
-        <div class="form-group">
-            <label>Товар:</label>
-            <input type="text" name="saleDTOList[INDEX].product" list="guide-products" />
-        </div>
-        <div class="form-group">
-            <label>Количество:</label>
-            <input type="number" name="saleDTOList[INDEX].count" min="1" />
-        </div>
-        <button type="button" onclick="removeSale(this)">Удалить</button>
-    </div>
-</template>
-<h1>Список продаж</h1>
-
-<div class="search-container">
-    <div class="search-tabs">
-        <div class="search-tab active" onclick="showSearchForm('name')">По названию</div>
-        <div class="search-tab" onclick="showSearchForm('id')">По ID</div>
-        <div class="search-tab" onclick="showSearchForm('date')">По дате</div>
-    </div>
-
-    <!-- Форма поиска по названию -->
-    <div id="name-form" class="search-form active">
-        <form action="/sales/sales/search" method="get">
-            <input type="text" name="name" placeholder="Введите название товара">
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Форма поиска по ID -->
-    <div id="id-form" class="search-form">
-        <form action="/sales/sales/search" method="get">
-            <input type="number" name="productId" placeholder="Введите ID продажи" min="1">
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Форма поиска по дате -->
-    <div id="date-form" class="search-form">
-        <form action="/sales/sales/search" method="get">
-            <input type="date" name="date" required>
-            <button type="submit">Найти</button>
-        </form>
-    </div>
-
-    <!-- Кнопка возврата -->
-    <a href="/sales">
-        <button class="back-button">Показать все продажи</button>
-    </a>
-
-    <!-- Информация о текущем поиске -->
-    <div th:if="${searchType != null}" class="search-result-info">
-        <span th:switch="${searchType}">
-            <span th:case="'date'">🔍 Показаны продажи за: <b>[[${searchValue}]]</b></span>
-            <span th:case="'productId'">🔍 Показаны продажи с ID: <b>[[${searchValue}]]</b></span>
-            <span th:case="'name'">🔍 Показаны продажи по названию: <b>"[[${searchValue}]]"</b></span>
-        </span>
-    </div>
-</div>
-
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Название товара</th>
-        <th>Количество</th>
-        <th>Цена за единицу</th>
-        <th>Общая сумма</th>
-        <th>Дата и время продажи</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:if="${sales == null or sales.empty}">
-        <td colspan="6" class="no-results">Продажи не найдены</td>
-    </tr>
-    <tr th:each="sale : ${sales}">
-        <td th:text="${sale.productId}"></td>
-        <td th:text="${sale.name}"></td>
-        <td th:text="${sale.count}"></td>
-        <td th:text="${sale.price} + ' ₽'"></td>
-        <td th:text="${sale.count * sale.price} + ' ₽'"></td>
-        <td th:text="${#temporals.format(sale.date, 'dd.MM.yyyy HH:mm:ss')}"></td>
-    </tr>
-    </tbody>
-</table>
-
 <script>
     function showSearchForm(formType) {
         // Скрыть все формы
@@ -353,5 +355,6 @@
     }
 
 </script>
+
 </body>
 </html>
